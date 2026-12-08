@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     "citas",
+    "simple_history",
 ]
 
 MIDDLEWARE = [
@@ -46,6 +47,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    "simple_history.middleware.HistoryRequestMiddleware",
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -120,3 +122,8 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+# Reglas de la posta
+CITAS_EDAD_ADULTO = 18            # menor de 18 = niño
+CITAS_DOMINGOS_ANTICIPACION = 3   # cuántos domingos adelante se puede agendar
+CITAS_HORAS_CANCELACION = 24      # horas antes para poder cancelar
