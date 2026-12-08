@@ -1,0 +1,90 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+{% include "citas/admin/_estilos.html" %}
+
+<div class="ag-barra">
+  <div>
+    <a class="ag-btn" href="{% url 'admin:citas_cita_agenda' %}?mes={{ mes }}">&larr; Calendario</a>
+    <a class="ag-btn" href="{% url 'admin:citas_cita_agenda_dia' domingo_anterior|date:'Y-m-d' %}">&lsaquo; Domingo anterior</a>
+    <a class="ag-btn" href="{% url 'admin:citas_cita_agenda_dia' domingo_siguiente|date:'Y-m-d' %}">Domingo siguiente &rsaquo;</a>
+  </div>
+  <div>
+    <a class="ag-btn" href="{% url 'admin:citas_paciente_add' %}">+ Registrar paciente</a>
+    <a class="ag-btn ag-primario" href="{% url 'admin:citas_cita_agenda_excel' fecha|date:'Y-m-d' %}">Descargar Excel</a>
+  </div>
+</div>
+
+<h2 style="font-size:1.3rem;font-weight:600;margin-bottom:.25rem">Domingo {{ fecha|date:"j \d\e F \d\e Y" }}</h2>
+<p class="ag-muted" style="margin-bottom:1rem">{{ total }} cita{{ total|pluralize }} en total</p>
+
+<datalist id="lista-pacientes">
+  {% for p in pacientes %}
+    <option value="{{ p.apellidos }}, {{ p.nombres }} · {{ p.numero_documento }} · #{{ p.id }}"></option>
+  {% endfor %}
+</datalist>
+
+{% for fila in filas %}
+<div class="ag-turno">
+  <div class="ag-turno-cab">
+    <strong>{{ fila.turno }}</strong>
+    <span>
+      <span class="ag-badge {% if fila.ninos_libres %}ag-ok{% else %}ag-lleno{% endif %}">
+        Niños: {{ fila.ninos_libres }} libres de {{ fila.ninos_total }}
+      </span>
+      <span class="ag-badge {% if fila.adultos_libres %}ag-ok{% else %}ag-lleno{% endif %}">
+        Adultos: {{ fila.adultos_libres }} libres de {{ fila.adultos_total }}
+      </span>
+    </span>
+  </div>
+
+  <div class="ag-turno-cuerpo">
+    {% if fila.bloqueado %}
+      <p class="ag-muted">Turno cerrado (bloqueado).</p>
+    {% endif %}
+
+    {% for c in fila.citas %}
+    <div class="ag-fila">
+      <div>
+        <a href="{% url 'admin:citas_paciente_change' c.paciente_id %}"><strong>{{ c.paciente.apellidos }}, {{ c.paciente.nombres }}</strong></a>
+        <span class="ag-muted">
+          · {{ c.edad }} años · {% if c.categoria == "NINO" %}Niño{% else %}Adulto{% endif %}
+          {% if c.paciente.telefono %}· {{ c.paciente.telefono }}{% endif %}
+        </span><br>
+        <span class="ag-badge">{{ c.paciente.get_tipo_display }}</span>
+        <span class="ag-badge {% if c.estado == 'ASISTIO' %}ag-ok{% elif c.estado == 'NO_ASISTIO' %}ag-lleno{% endif %}">{{ c.get_estado_display }}</span>
+        <span class="ag-muted">{{ c.get_origen_display }}</span>
+      </div>
+      <div class="ag-acciones">
+        <form method="post">{% csrf_token %}
+          <input type="hidden" name="accion" value="asistio"><input type="hidden" name="cita" value="{{ c.id }}">
+          <button class="ag-btn ag-verde" type="submit">Asistió</button>
+        </form>
+        <form method="post">{% csrf_token %}
+          <input type="hidden" name="accion" value="no_asistio"><input type="hidden" name="cita" value="{{ c.id }}">
+          <button class="ag-btn" type="submit">No asistió</button>
+        </form>
+        {% if c.estado == "AGENDADA" %}
+        <form method="post" onsubmit="return confirm('¿Quitar esta cita de la agenda?')">{% csrf_token %}
+          <input type="hidden" name="accion" value="cancelar"><input type="hidden" name="cita" value="{{ c.id }}">
+          <button class="ag-btn ag-peligro" type="submit">Quitar</button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+    {% empty %}
+      {% if not fila.bloqueado %}<p class="ag-muted">Sin citas en este turno.</p>{% endif %}
+    {% endfor %}
+
+    {% if not fila.bloqueado %}
+    <form method="post" class="ag-form">{% csrf_token %}
+      <input type="hidden" name="accion" value="agendar">
+      <input type="hidden" name="turno" value="{{ fila.turno.id }}">
+      <input type="text" name="paciente" list="lista-pacientes" placeholder="Escribe el DNI o apellido del paciente" autocomplete="off" required>
+      <button class="ag-btn ag-primario" type="submit">Agendar</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

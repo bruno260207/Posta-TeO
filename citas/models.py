@@ -27,7 +27,12 @@ class Paciente(models.Model):
         HABITUAL = "HABITUAL", "Habitual"
 
     tutor = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="pacientes"
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="pacientes",
+        null=True,
+        blank=True,
+        help_text="Cuenta del tutor en la web. Puede quedar vacío si la posta registró al paciente.",
     )
     nombres = models.CharField(max_length=100)
     apellidos = models.CharField(max_length=100)
@@ -36,6 +41,10 @@ class Paciente(models.Model):
     )
     numero_documento = models.CharField(max_length=20)
     fecha_nacimiento = models.DateField()
+    contacto_nombre = models.CharField(
+        max_length=150, blank=True, help_text="Padre, madre, apoderado o persona de contacto"
+    )
+    telefono = models.CharField(max_length=20, blank=True)
     tipo = models.CharField(max_length=15, choices=Tipo.choices, default=Tipo.NUEVO)
     consentimiento_datos = models.BooleanField(default=False)
     fecha_consentimiento = models.DateTimeField(null=True, blank=True)
@@ -199,6 +208,7 @@ class Cita(models.Model):
     class Origen(models.TextChoices):
         RESERVA = "RESERVA", "Reserva del tutor"
         FIJO = "FIJO", "Turno fijo (habitual)"
+        PERSONAL = "PERSONAL", "Agendada por la posta"
 
     paciente = models.ForeignKey(
         Paciente, on_delete=models.PROTECT, related_name="citas"

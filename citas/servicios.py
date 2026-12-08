@@ -106,23 +106,9 @@ def cupos_del_dia(fecha):
     return resultado
 
 
-def reservar_cita(usuario, paciente, fecha, turno):
-    """Reserva un turno validando todas las reglas. Devuelve la Cita creada."""
-    if paciente.tutor_id != usuario.id:
-        raise ErrorReserva("Este paciente no pertenece a tu cuenta.")
-    if not paciente.consentimiento_datos:
-        raise ErrorReserva("Falta aceptar el consentimiento de datos del paciente.")
-    if paciente.tipo == Paciente.Tipo.HABITUAL:
-        raise ErrorReserva("Tu turno lo asigna la posta; no puedes elegir horario.")
-    if fecha not in proximos_domingos():
-        raise ErrorReserva("Esa fecha no está disponible para reservar.")
-    ahora = timezone.localtime()
-    if fecha == ahora.date() and turno.hora_inicio <= ahora.time():
-        raise ErrorReserva("Ese turno ya comenzó.")
-
+def _reservar_con_cupo(paciente, fecha, turno, origen):
+    """Núcleo compartido: bloquea el turno, revisa cupos y crea la cita."""
     with transaction.atomic():
-        # Bloquea la fila del turno: si dos personas reservan a la vez, la segunda
-        # espera a que termine la primera y recién ahí cuenta los cupos.
         try:
             turno = Turno.objects.select_for_update().get(pk=turno.pk, activo=True)
         except Turno.DoesNotExist:
@@ -139,13 +125,45 @@ def reservar_cita(usuario, paciente, fecha, turno):
             .count()
         )
         if ocupados >= cupo:
-            raise ErrorReserva("Ya no quedan cupos en ese turno.")
+            quien = "niños" if categoria == "NINO" else "adultos"
+            raise ErrorReserva(f"Ya no quedan cupos de {quien} en ese turno.")
 
         try:
             with transaction.atomic():
-                return Cita.objects.create(paciente=paciente, turno=turno, fecha=fecha)
+                return Cita.objects.create(
+                    paciente=paciente, turno=turno, fecha=fecha, origen=origen
+                )
         except IntegrityError:
             raise ErrorReserva("Este paciente ya tiene una cita ese día.")
+
+
+def reservar_cita(usuario, paciente, fecha, turno):
+    """Reserva hecha por el tutor desde la web."""
+    if paciente.tutor_id != usuario.id:
+        raise ErrorReserva("Este paciente no pertenece a tu cuenta.")
+    if not paciente.consentimiento_datos:
+        raise ErrorReserva("Falta aceptar el consentimiento de datos del paciente.")
+    if paciente.tipo == Paciente.Tipo.HABITUAL:
+        raise ErrorReserva("Tu turno lo asigna la posta; no puedes elegir horario.")
+    if fecha not in proximos_domingos():
+        raise ErrorReserva("Esa fecha no está disponible para reservar.")
+    ahora = timezone.localtime()
+    if fecha == ahora.date() and turno.hora_inicio <= ahora.time():
+        raise ErrorReserva("Ese turno ya comenzó.")
+    return _reservar_con_cupo(paciente, fecha, turno, Cita.Origen.RESERVA)
+
+
+def reservar_cita_personal(paciente, fecha, turno):
+    """Cita agendada por el personal de la posta (desde el panel)."""
+    if fecha.weekday() != 6:
+        raise ErrorReserva("Solo se atiende los domingos.")
+    if fecha < timezone.localdate():
+        raise ErrorReserva("No se puede agendar en una fecha pasada.")
+    if paciente.tipo == Paciente.Tipo.HABITUAL:
+        raise ErrorReserva(
+            "Los pacientes habituales tienen turno fijo: se gestionan desde su turno fijo."
+        )
+    return _reservar_con_cupo(paciente, fecha, turno, Cita.Origen.PERSONAL)
 
 
 def cancelar_cita(usuario, cita, es_personal=False):

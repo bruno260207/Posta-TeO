@@ -9,6 +9,14 @@ from unfold.forms import AdminPasswordChangeForm, UserChangeForm, UserCreationFo
 from . import servicios
 from .models import Bloqueo, Cita, Congelamiento, Paciente, Turno, TurnoFijo
 
+from datetime import date
+
+from django.core.exceptions import PermissionDenied
+from django.http import Http404, HttpResponse
+from django.urls import path
+
+from .agenda import AgendaDiaView, AgendaView, construir_excel
+
 # --- Usuarios y grupos con el nuevo estilo ---------------------------------
 admin.site.unregister(User)
 admin.site.unregister(Group)
@@ -43,9 +51,9 @@ class CongelamientoInline(TabularInline):
 # --- Pacientes --------------------------------------------------------------
 @admin.register(Paciente)
 class PacienteAdmin(SimpleHistoryAdmin, ModelAdmin):
-    list_display = ("apellidos", "nombres", "numero_documento", "tipo", "tutor")
+    list_display = ("apellidos", "nombres", "numero_documento", "tipo", "telefono", "tutor")
     list_filter = ("tipo",)
-    search_fields = ("apellidos", "nombres", "numero_documento", "tutor__email")
+    search_fields = ("apellidos", "nombres", "numero_documento", "telefono", "tutor__email")
     autocomplete_fields = ("tutor",)
     inlines = [TurnoFijoInline]
 
@@ -107,6 +115,41 @@ class CitaAdmin(SimpleHistoryAdmin, ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+    def get_urls(self):
+        # Las rutas propias van primero para que el admin no las confunda con un id
+        return [
+            path(
+                "agenda/",
+                self.admin_site.admin_view(AgendaView.as_view(model_admin=self)),
+                name="citas_cita_agenda",
+            ),
+            path(
+                "agenda/<str:fecha>/",
+                self.admin_site.admin_view(AgendaDiaView.as_view(model_admin=self)),
+                name="citas_cita_agenda_dia",
+            ),
+            path(
+                "agenda/<str:fecha>/excel/",
+                self.admin_site.admin_view(self.agenda_excel),
+                name="citas_cita_agenda_excel",
+            ),
+        ] + super().get_urls()
+
+    def agenda_excel(self, request, fecha):
+        if not self.has_view_permission(request):
+            raise PermissionDenied
+        try:
+            dia = date.fromisoformat(fecha)
+        except ValueError:
+            raise Http404
+        servicios.sincronizar_fijos(dia)
+        respuesta = HttpResponse(
+            content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        )
+        respuesta["Content-Disposition"] = f'attachment; filename="agenda-{dia.isoformat()}.xlsx"'
+        construir_excel(dia, respuesta)
+        return respuesta
 
     def changelist_view(self, request, extra_context=None):
         # Asegura que las citas de los habituales de los próximos domingos existan

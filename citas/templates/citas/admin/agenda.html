@@ -1,0 +1,45 @@
+{% extends "admin/base.html" %}
+
+{% block content %}
+{% include "citas/admin/_estilos.html" %}
+
+<div class="ag-barra">
+  <div>
+    <a class="ag-btn" href="?mes={{ anterior }}">&larr;</a>
+    <strong style="margin:0 .75rem;font-size:1.1rem">{{ mes_nombre }}</strong>
+    {% if siguiente %}<a class="ag-btn" href="?mes={{ siguiente }}">&rarr;</a>{% endif %}
+  </div>
+  <a class="ag-btn" href="{% url 'admin:citas_paciente_add' %}">+ Registrar paciente</a>
+</div>
+
+<table class="ag-tabla">
+  <thead>
+    <tr>
+      <th>Lun</th><th>Mar</th><th>Mié</th><th>Jue</th><th>Vie</th><th>Sáb</th><th>Dom</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for fila in filas %}
+    <tr>
+      {% for d in fila %}
+        {% if d.domingo and d.en_mes %}
+          <td class="ag-celda ag-domingo {% if d.hoy %}ag-hoy{% endif %}">
+            <a href="{% url 'admin:citas_cita_agenda_dia' d.fecha|date:'Y-m-d' %}">
+              {{ d.fecha.day }}<br>
+              {% if d.cerrado %}
+                <span class="ag-badge ag-lleno">Cerrado</span>
+              {% else %}
+                <span class="ag-badge">{{ d.citas }} cita{{ d.citas|pluralize }}</span>
+              {% endif %}
+            </a>
+          </td>
+        {% else %}
+          <td class="ag-celda {% if not d.en_mes %}ag-fuera{% endif %}">{{ d.fecha.day }}</td>
+        {% endif %}
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p class="ag-muted" style="margin-top:.75rem">Haz clic en un domingo para ver y editar sus citas.</p>
+{% endblock %}

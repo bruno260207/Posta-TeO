@@ -13,6 +13,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 from pathlib import Path
 from decouple import config
 import dj_database_url
+from django.urls import reverse_lazy
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -172,4 +173,33 @@ UNFOLD = {
     "SITE_TITLE": "Terapia Ocupacional",
     "SITE_HEADER": "Administración de citas",
     "SITE_URL": "/",
+    "SIDEBAR": {
+        "show_search": True,
+        "show_all_applications": False,
+        "navigation": [
+            {
+                "title": "Agenda",
+                "items": [
+                    {"title": "Calendario de domingos", "icon": "calendar_month", "link": reverse_lazy("admin:citas_cita_agenda")},
+                    {"title": "Lista de citas", "icon": "event_note", "link": reverse_lazy("admin:citas_cita_changelist")},
+                ],
+            },
+            {
+                "title": "Pacientes",
+                "items": [
+                    {"title": "Pacientes", "icon": "child_care", "link": reverse_lazy("admin:citas_paciente_changelist")},
+                    {"title": "Turnos fijos (habituales)", "icon": "repeat", "link": reverse_lazy("admin:citas_turnofijo_changelist")},
+                    {"title": "Congelamientos", "icon": "pause_circle", "link": reverse_lazy("admin:citas_congelamiento_changelist")},
+                ],
+            },
+            {
+                "title": "Configuración",
+                "items": [
+                    {"title": "Turnos y cupos", "icon": "schedule", "link": reverse_lazy("admin:citas_turno_changelist")},
+                    {"title": "Domingos cerrados", "icon": "event_busy", "link": reverse_lazy("admin:citas_bloqueo_changelist")},
+                    {"title": "Usuarios", "icon": "people", "link": reverse_lazy("admin:auth_user_changelist")},
+                ],
+            },
+        ],
+    },
 }
