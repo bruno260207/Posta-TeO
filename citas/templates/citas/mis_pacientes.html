@@ -1,0 +1,33 @@
+{% extends "citas/base.html" %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="m-0">Mis pacientes</h2>
+  <a class="btn btn-primary" href="{% url 'paciente_nuevo' %}">Registrar paciente</a>
+</div>
+
+{% if pacientes %}
+  <div class="table-responsive">
+    <table class="table table-striped bg-white">
+      <thead>
+        <tr><th>Paciente</th><th>Documento</th><th>Edad</th><th>Tipo</th></tr>
+      </thead>
+      <tbody>
+        {% for p in pacientes %}
+          <tr>
+            <td>{{ p.apellidos }}, {{ p.nombres }}</td>
+            <td>{{ p.get_tipo_documento_display }} {{ p.numero_documento }}</td>
+            <td>{{ p.fecha_nacimiento|timesince }}</td>
+            <td><span class="badge text-bg-secondary">{{ p.get_tipo_display }}</span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="text-muted small">
+    Si una persona se atiende todos los domingos con turno asignado, la posta la marcará como "Habitual".
+  </p>
+{% else %}
+  <div class="alert alert-info">Aún no registraste ningún paciente.</div>
+{% endif %}
+{% endblock %}

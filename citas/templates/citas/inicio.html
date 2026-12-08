@@ -1,12 +1,20 @@
-<h1>Posta - Terapia Ocupacional</h1>
+{% extends "citas/base.html" %}
 
-{% if user.is_authenticated %}
-  <p>Hola, {{ user.email }}</p>
-  <form method="post" action="{% url 'account_logout' %}">
-    {% csrf_token %}
-    <button type="submit">Cerrar sesión</button>
-  </form>
-{% else %}
-  <a href="{% url 'account_login' %}">Iniciar sesión</a> |
-  <a href="{% url 'account_signup' %}">Registrarse</a>
-{% endif %}
+{% block contenido %}
+<div class="text-center py-5">
+  <h1 class="mb-3">Terapia Ocupacional</h1>
+  <p class="lead">Atención todos los domingos, de 9:00 a 13:00.</p>
+
+  {% if user.is_authenticated %}
+    {% if user.pacientes.exists %}
+      <a class="btn btn-primary btn-lg" href="{% url 'mis_pacientes' %}">Ver mis pacientes</a>
+    {% else %}
+      <p>Para empezar, registra a la persona que se atenderá.</p>
+      <a class="btn btn-primary btn-lg" href="{% url 'paciente_nuevo' %}">Registrar paciente</a>
+    {% endif %}
+  {% else %}
+    <p>Inicia sesión para registrar a tu hijo/a y reservar una cita.</p>
+    <a class="btn btn-primary btn-lg" href="{% url 'account_login' %}">Iniciar sesión</a>
+  {% endif %}
+</div>
+{% endblock %}
