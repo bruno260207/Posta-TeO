@@ -162,3 +162,6 @@ LOGIN_URL = "/cuentas/login/"
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/"
 
+from django.contrib.messages import constants as mensajes
+
+MESSAGE_TAGS = {mensajes.ERROR: "danger"}

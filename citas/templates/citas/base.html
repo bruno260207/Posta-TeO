@@ -18,6 +18,8 @@
         <ul class="navbar-nav me-auto">
           {% if user.is_authenticated %}
             <li class="nav-item"><a class="nav-link" href="{% url 'mis_pacientes' %}">Mis pacientes</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'calendario' %}">Reservar cita</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'mis_citas' %}">Mis citas</a></li>
           {% endif %}
         </ul>
         <div class="d-flex align-items-center gap-2">

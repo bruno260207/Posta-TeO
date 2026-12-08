@@ -1,0 +1,51 @@
+{% extends "citas/base.html" %}
+
+{% block contenido %}
+<h2>Reservar cita</h2>
+<p class="text-muted">Atendemos solo los domingos. Elige un domingo resaltado en azul.</p>
+
+<div class="row">
+  {% for mes in meses %}
+  <div class="col-lg-6 mb-4">
+    <div class="card">
+      <div class="card-header fw-semibold">{{ mes.nombre }}</div>
+      <div class="card-body p-2">
+        <table class="table table-bordered text-center mb-0 align-middle">
+          <thead>
+            <tr>
+              <th>Lun</th><th>Mar</th><th>Mié</th><th>Jue</th><th>Vie</th><th>Sáb</th>
+              <th class="text-primary">Dom</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for semana in mes.semanas %}
+            <tr>
+              {% for dia in semana %}
+                {% if not dia.en_mes %}
+                  <td class="bg-light"></td>
+                {% elif dia.reservable %}
+                  <td class="p-0 table-primary">
+                    <a class="d-block py-2 fw-bold text-decoration-none"
+                       href="{% url 'turnos_dia' dia.fecha|date:'Y-m-d' %}">{{ dia.fecha.day }}</a>
+                  </td>
+                {% elif dia.cerrado %}
+                  <td class="py-2 text-danger bg-light" title="Cerrado ese día"><s>{{ dia.fecha.day }}</s></td>
+                {% else %}
+                  <td class="py-2 text-muted {% if dia.domingo %}bg-light{% endif %}">{{ dia.fecha.day }}</td>
+                {% endif %}
+              {% endfor %}
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<p class="small text-muted">
+  <span class="badge table-primary text-dark">Azul</span> domingo disponible ·
+  <span class="text-danger"><s>Tachado</s></span> cerrado
+</p>
+{% endblock %}

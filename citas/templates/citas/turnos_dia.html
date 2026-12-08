@@ -1,0 +1,70 @@
+{% extends "citas/base.html" %}
+
+{% block contenido %}
+<a href="{% url 'calendario' %}" class="btn btn-link ps-0">&larr; Volver al calendario</a>
+<h2 class="mb-3">Domingo {{ fecha|date:"j \d\e F \d\e Y" }}</h2>
+
+{% if citas_del_dia %}
+  <div class="alert alert-success">
+    <strong>Ya tienes citas este día:</strong>
+    <ul class="mb-0">
+      {% for c in citas_del_dia %}
+        <li>{{ c.paciente.nombres }} {{ c.paciente.apellidos }} — {{ c.turno }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}
+
+{% if habituales %}
+  <div class="alert alert-info">
+    Los pacientes habituales (
+    {% for p in habituales %}{{ p.nombres }}{% if not forloop.last %}, {% endif %}{% endfor %}
+    ) tienen su turno asignado por la posta y no pueden elegir horario.
+  </div>
+{% endif %}
+
+<div class="table-responsive">
+  <table class="table bg-white align-middle">
+    <thead>
+      <tr><th>Horario</th><th>Cupos libres</th><th style="min-width: 280px">Reservar</th></tr>
+    </thead>
+    <tbody>
+      {% for fila in turnos %}
+      <tr>
+        <td class="fw-semibold">{{ fila.turno }}</td>
+        <td>
+          <span class="badge {% if fila.ninos_libres %}text-bg-success{% else %}text-bg-secondary{% endif %}">
+            Niños: {{ fila.ninos_libres }}
+          </span>
+          <span class="badge {% if fila.adultos_libres %}text-bg-success{% else %}text-bg-secondary{% endif %}">
+            Adultos: {{ fila.adultos_libres }}
+          </span>
+        </td>
+        <td>
+          {% if fila.bloqueado %}
+            <span class="text-danger">Cerrado</span>
+          {% elif fila.iniciado %}
+            <span class="text-muted">Ya comenzó</span>
+          {% elif fila.pacientes %}
+            <form method="post" action="{% url 'reservar' fecha|date:'Y-m-d' %}" class="d-flex gap-2">
+              {% csrf_token %}
+              <input type="hidden" name="turno" value="{{ fila.turno.id }}">
+              <select name="paciente" class="form-select form-select-sm" required>
+                {% for p in fila.pacientes %}
+                  <option value="{{ p.id }}">{{ p.nombres }} {{ p.apellidos }}</option>
+                {% endfor %}
+              </select>
+              <button class="btn btn-primary btn-sm" type="submit">Reservar</button>
+            </form>
+          {% elif not hay_disponibles %}
+            <span class="text-muted">No tienes pacientes disponibles para este día</span>
+          {% else %}
+            <span class="text-muted">Sin cupos para tus pacientes</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

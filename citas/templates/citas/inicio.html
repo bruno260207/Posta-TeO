@@ -7,7 +7,8 @@
 
   {% if user.is_authenticated %}
     {% if user.pacientes.exists %}
-      <a class="btn btn-primary btn-lg" href="{% url 'mis_pacientes' %}">Ver mis pacientes</a>
+      <a class="btn btn-primary btn-lg" href="{% url 'calendario' %}">Reservar cita</a>
+      <a class="btn btn-outline-primary btn-lg" href="{% url 'mis_citas' %}">Mis citas</a>
     {% else %}
       <p>Para empezar, registra a la persona que se atenderá.</p>
       <a class="btn btn-primary btn-lg" href="{% url 'paciente_nuevo' %}">Registrar paciente</a>

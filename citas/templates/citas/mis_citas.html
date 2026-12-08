@@ -1,0 +1,63 @@
+{% extends "citas/base.html" %}
+
+{% block contenido %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="m-0">Mis citas</h2>
+  <a class="btn btn-primary" href="{% url 'calendario' %}">Reservar cita</a>
+</div>
+
+<h5>Próximas</h5>
+{% if proximas %}
+  <div class="table-responsive">
+    <table class="table table-striped bg-white align-middle">
+      <thead><tr><th>Fecha</th><th>Horario</th><th>Paciente</th><th></th></tr></thead>
+      <tbody>
+        {% for c in proximas %}
+        <tr>
+          <td>{{ c.fecha|date:"l j \d\e F" }}</td>
+          <td>{{ c.turno }}</td>
+          <td>
+            {{ c.paciente.nombres }} {{ c.paciente.apellidos }}
+            {% if c.origen == "FIJO" %}<span class="badge text-bg-info">Turno fijo</span>{% endif %}
+          </td>
+          <td class="text-end">
+            <form method="post" action="{% url 'cancelar' c.id %}"
+                  onsubmit="return confirm('¿Seguro que quieres cancelar esta cita?')">
+              {% csrf_token %}
+              <button class="btn btn-outline-danger btn-sm" type="submit">
+                {% if c.origen == "FIJO" %}Avisar que no asistirá{% else %}Cancelar{% endif %}
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="alert alert-info">No tienes citas próximas.</div>
+{% endif %}
+
+{% if historial %}
+  <h5 class="mt-4">Historial</h5>
+  <div class="table-responsive">
+    <table class="table table-sm bg-white">
+      <thead><tr><th>Fecha</th><th>Horario</th><th>Paciente</th><th>Estado</th></tr></thead>
+      <tbody>
+        {% for c in historial %}
+        <tr>
+          <td>{{ c.fecha|date:"d/m/Y" }}</td>
+          <td>{{ c.turno }}</td>
+          <td>{{ c.paciente.nombres }} {{ c.paciente.apellidos }}</td>
+          <td>{{ c.get_estado_display }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+
+<p class="small text-muted mt-3">
+  Puedes cancelar hasta 24 horas antes de la cita. Pasado ese plazo, comunícate con la posta.
+</p>
+{% endblock %}
