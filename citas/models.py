@@ -64,6 +64,19 @@ class Paciente(models.Model):
         ):
             raise ValidationError({"numero_documento": "El DNI debe tener 8 dígitos."})
 
+        # ➕ Regla: "habitual" y "turno fijo activo" siempre van juntos
+        tiene_fijo = (
+            bool(self.pk) and self.turnos_fijos.filter(estado="ACTIVO").exists()
+        )
+        if self.tipo == self.Tipo.HABITUAL and not tiene_fijo:
+            raise ValidationError(
+                {"tipo": "Para marcar a alguien como habitual, créale primero un turno fijo."}
+            )
+        if self.tipo != self.Tipo.HABITUAL and tiene_fijo:
+            raise ValidationError(
+                {"tipo": "Tiene un turno fijo activo. Para cambiarlo, primero finaliza su turno fijo."}
+            )
+
 
 class Turno(models.Model):
     """Los 6 bloques de 40 min de un domingo. El admin puede editarlos."""
@@ -104,6 +117,8 @@ class TurnoFijo(models.Model):
     history = HistoricalRecords()
 
     class Meta:
+        verbose_name = "turno fijo"
+        verbose_name_plural = "turnos fijos"
         constraints = [
             models.UniqueConstraint(
                 fields=["paciente"],
@@ -111,6 +126,19 @@ class TurnoFijo(models.Model):
                 name="un_turno_fijo_activo_por_paciente",
             )
         ]
+
+    def save(self, *args, **kwargs):
+        super().save(*args, **kwargs)
+        # Crear un turno fijo activo vuelve habitual al paciente;
+        # finalizarlo lo pasa a reingresante.
+        nuevo = (
+            Paciente.Tipo.HABITUAL
+            if self.estado == self.Estado.ACTIVO
+            else Paciente.Tipo.REINGRESANTE
+        )
+        if self.paciente.tipo != nuevo:
+            self.paciente.tipo = nuevo
+            self.paciente.save(update_fields=["tipo"])
 
     def __str__(self):
         return f"{self.paciente} -> {self.turno} ({self.estado})"

@@ -79,3 +79,16 @@ class ReservasTest(TestCase):
             turno_fijo=fijo, fecha_desde=self.fecha, fecha_hasta=self.fecha
         )
         self.assertEqual(servicios.cupos_del_dia(self.fecha)[0]["ninos_libres"], 4)
+
+    def test_turno_fijo_cambia_el_tipo_del_paciente(self):
+        p = self.paciente()
+        fijo = TurnoFijo.objects.create(
+            paciente=p, turno=self.turno, fecha_inicio=self.fecha
+        )
+        p.refresh_from_db()
+        self.assertEqual(p.tipo, Paciente.Tipo.HABITUAL)
+
+        fijo.estado = TurnoFijo.Estado.FINALIZADO
+        fijo.save()
+        p.refresh_from_db()
+        self.assertEqual(p.tipo, Paciente.Tipo.REINGRESANTE)

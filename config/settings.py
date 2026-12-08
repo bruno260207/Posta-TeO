@@ -29,19 +29,21 @@ ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 # Application definition
 
 INSTALLED_APPS = [
-    'django.contrib.admin',
-    'django.contrib.auth',
-    'django.contrib.contenttypes',
-    'django.contrib.sessions',
-    'django.contrib.messages',
-    'django.contrib.staticfiles',
-    "citas",
-    "simple_history",
+    "unfold",
+    "unfold.contrib.simple_history",
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
     "django.contrib.sites",
     "allauth",
     "allauth.account",
     "allauth.socialaccount",
     "allauth.socialaccount.providers.google",
+    "citas",
+    "simple_history",
 ]
 
 MIDDLEWARE = [
@@ -165,3 +167,9 @@ LOGOUT_REDIRECT_URL = "/"
 from django.contrib.messages import constants as mensajes
 
 MESSAGE_TAGS = {mensajes.ERROR: "danger"}
+
+UNFOLD = {
+    "SITE_TITLE": "Terapia Ocupacional",
+    "SITE_HEADER": "Administración de citas",
+    "SITE_URL": "/",
+}
