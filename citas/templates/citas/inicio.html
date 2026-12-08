@@ -1,0 +1,12 @@
+<h1>Posta - Terapia Ocupacional</h1>
+
+{% if user.is_authenticated %}
+  <p>Hola, {{ user.email }}</p>
+  <form method="post" action="{% url 'account_logout' %}">
+    {% csrf_token %}
+    <button type="submit">Cerrar sesión</button>
+  </form>
+{% else %}
+  <a href="{% url 'account_login' %}">Iniciar sesión</a> |
+  <a href="{% url 'account_signup' %}">Registrarse</a>
+{% endif %}
