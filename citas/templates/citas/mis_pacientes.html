@@ -3,14 +3,14 @@
 {% block contenido %}
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h2 class="m-0">Mis pacientes</h2>
-  <a class="btn btn-primary" href="{% url 'paciente_nuevo' %}">Registrar paciente</a>
+  <a class="btn btn-primary" href="{% url 'paciente_nuevo' %}"><i class="bi bi-plus-lg"></i> Registrar paciente</a>
 </div>
 
 {% if pacientes %}
   <div class="table-responsive">
-    <table class="table table-striped bg-white">
+    <table class="table table-hover bg-white align-middle shadow-sm">
       <thead>
-        <tr><th>Paciente</th><th>Documento</th><th>Edad</th><th>Tipo</th></tr>
+        <tr><th>Paciente</th><th>Documento</th><th>Edad</th><th>Contacto</th><th>Tipo</th></tr>
       </thead>
       <tbody>
         {% for p in pacientes %}
@@ -18,14 +18,44 @@
             <td>{{ p.apellidos }}, {{ p.nombres }}</td>
             <td>{{ p.get_tipo_documento_display }} {{ p.numero_documento }}</td>
             <td>{{ p.fecha_nacimiento|timesince }}</td>
-            <td><span class="badge text-bg-secondary">{{ p.get_tipo_display }}</span></td>
+            <td>
+              {% if p.telefono %}
+                <i class="bi bi-telephone"></i> {{ p.telefono }}
+              {% else %}
+                <span class="text-danger small">Falta teléfono</span>
+              {% endif %}
+              {% if p.contacto_nombre %}<div class="small text-muted">{{ p.contacto_nombre }}</div>{% endif %}
+              <a class="small" href="{% url 'paciente_contacto' p.id %}">Editar contacto</a>
+            </td>
+            <td>
+              {% if p.tipo == "HABITUAL" %}
+                <span class="badge text-bg-success">Habitual</span>
+                {% if p.fijo %}
+                  <div class="small text-muted mt-1">Todos los domingos a las {{ p.fijo.turno.hora_inicio|time:"H:i" }}</div>
+                {% endif %}
+                {% if p.pausa %}
+                  <div class="small text-warning-emphasis mt-1">
+                    <i class="bi bi-pause-circle"></i>
+                    {% if p.pausa.fecha_hasta == p.pausa.fecha_desde %}
+                      No asistirá el {{ p.pausa.fecha_desde|date:"d/m/Y" }}
+                    {% elif p.pausa.fecha_hasta %}
+                      En pausa del {{ p.pausa.fecha_desde|date:"d/m/Y" }} al {{ p.pausa.fecha_hasta|date:"d/m/Y" }}
+                    {% else %}
+                      En pausa desde el {{ p.pausa.fecha_desde|date:"d/m/Y" }}
+                    {% endif %}
+                  </div>
+                {% endif %}
+              {% else %}
+                <span class="badge text-bg-secondary">{{ p.get_tipo_display }}</span>
+              {% endif %}
+            </td>
           </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
   <p class="text-muted small">
-    Si una persona se atiende todos los domingos con turno asignado, la posta la marcará como "Habitual".
+    Los pacientes con turno asignado por la posta aparecen como "Habitual" y no eligen horario.
   </p>
 {% else %}
   <div class="alert alert-info">Aún no registraste ningún paciente.</div>

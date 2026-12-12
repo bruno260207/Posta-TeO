@@ -1,21 +1,103 @@
 {% extends "citas/base.html" %}
+{% load static %}
+
+{% block extra_css %}
+  .hero { background: linear-gradient(135deg, #e3f2fd 0%, #ffffff 65%); border-bottom: 1px solid #e2e8f0; }
+  .foto-hero { max-width: 100%; width: 520px; border: 6px solid #fff; }
+  .tarjeta-accion { transition: transform .15s, box-shadow .15s; text-decoration: none; color: inherit; }
+  .tarjeta-accion:hover { transform: translateY(-3px); box-shadow: 0 .5rem 1rem rgba(15,94,168,.15) !important; color: inherit; }
+  .icono-accion { font-size: 2rem; color: #0f5ea8; }
+{% endblock %}
+
+{% block hero %}
+<section class="hero">
+  <div class="container py-5">
+    <div class="row align-items-center gy-4">
+      <div class="col-lg-6">
+        <span class="badge rounded-pill text-bg-light border mb-3">Estudiantes de la UNMSM</span>
+        <h1 class="display-5 fw-bold" style="color:#0b3d6e">Servicio de Terapia Ocupacional</h1>
+        <p class="lead">Empoderando tu autonomía en cada actividad 💙</p>
+        <ul class="list-unstyled mb-4">
+          <li class="mb-1"><i class="bi bi-clock text-primary"></i> Atenciones solo domingos 9am-1pm</li>
+          <li><i class="bi bi-geo-alt text-primary"></i>
+            <a href="https://www.google.com/maps/place/Santos+Chocano+128,+Lima+15019/@-12.0605811,-76.9977032,17.83z/data=!4m6!3m5!1s0x9105c617cf0bb2e1:0xed248dad6401a64c!8m2!3d-12.0606281!4d-76.9966024!16s%2Fg%2F11lq2m8rrr?entry=ttu&g_ep=EgoyMDI2MTIwNi4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer">Santos Chocano 128, El Agustino</a>
+          </li>
+        </ul>
+        {% if user.is_authenticated %}
+          <a class="btn btn-primary btn-lg" href="{% url 'calendario' %}"><i class="bi bi-calendar-plus"></i> Reservar cita</a>
+        {% else %}
+          <a class="btn btn-primary btn-lg me-2" href="{% url 'account_signup' %}">Crear cuenta</a>
+          <a class="btn btn-outline-primary btn-lg" href="{% url 'account_login' %}">Iniciar sesión</a>
+        {% endif %}
+      </div>
+      <div class="col-lg-6 text-center">
+        <img src="{% static 'citas/img/portada.jpg' %}" class="img-fluid rounded-4 shadow-lg foto-hero"
+             alt="Equipo de estudiantes del servicio de Terapia Ocupacional">
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
 
 {% block contenido %}
-<div class="text-center py-5">
-  <h1 class="mb-3">Terapia Ocupacional</h1>
-  <p class="lead">Atención todos los domingos, de 9:00 a 13:00.</p>
+{% if user.is_authenticated %}
+  <h2 class="h4 mb-3">Hola{% if user.first_name %}, {{ user.first_name }}{% endif %} 👋</h2>
 
-  {% if user.is_authenticated %}
-    {% if user.pacientes.exists %}
-      <a class="btn btn-primary btn-lg" href="{% url 'calendario' %}">Reservar cita</a>
-      <a class="btn btn-outline-primary btn-lg" href="{% url 'mis_citas' %}">Mis citas</a>
-    {% else %}
-      <p>Para empezar, registra a la persona que se atenderá.</p>
-      <a class="btn btn-primary btn-lg" href="{% url 'paciente_nuevo' %}">Registrar paciente</a>
-    {% endif %}
-  {% else %}
-    <p>Inicia sesión para registrar a tu hijo/a y reservar una cita.</p>
-    <a class="btn btn-primary btn-lg" href="{% url 'account_login' %}">Iniciar sesión</a>
+  <div class="row g-3 mb-4">
+    <div class="col-md-4">
+      <a class="card h-100 shadow-sm border-0 rounded-4 tarjeta-accion" href="{% url 'calendario' %}">
+        <div class="card-body"><div class="icono-accion mb-2"><i class="bi bi-calendar-plus"></i></div>
+          <h3 class="h5">Reservar cita</h3><p class="text-muted mb-0 small">Elige un domingo y un horario.</p></div>
+      </a>
+    </div>
+    <div class="col-md-4">
+      <a class="card h-100 shadow-sm border-0 rounded-4 tarjeta-accion" href="{% url 'mis_citas' %}">
+        <div class="card-body"><div class="icono-accion mb-2"><i class="bi bi-calendar-check"></i></div>
+          <h3 class="h5">Mis citas</h3><p class="text-muted mb-0 small">Revisa o cancela tus citas.</p></div>
+      </a>
+    </div>
+    <div class="col-md-4">
+      <a class="card h-100 shadow-sm border-0 rounded-4 tarjeta-accion" href="{% url 'mis_pacientes' %}">
+        <div class="card-body"><div class="icono-accion mb-2"><i class="bi bi-people"></i></div>
+          <h3 class="h5">Mis pacientes</h3><p class="text-muted mb-0 small">Registra a tus hijos o a ti mismo.</p></div>
+      </a>
+    </div>
+  </div>
+
+  {% if turnos_fijos %}
+    <div class="alert alert-success">
+      <strong><i class="bi bi-repeat"></i> Tratamiento habitual:</strong>
+      <ul class="mb-0">
+        {% for f in turnos_fijos %}
+          <li>{{ f.paciente.nombres }} {{ f.paciente.apellidos }} — todos los domingos a las {{ f.turno.hora_inicio|time:"H:i" }}</li>
+        {% endfor %}
+      </ul>
+    </div>
   {% endif %}
-</div>
+
+  {% if proximas %}
+    <h3 class="h5">Tus próximas citas</h3>
+    <ul class="list-group mb-3 shadow-sm">
+      {% for c in proximas %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">
+          <span><strong>{{ c.fecha|date:"l j \d\e F" }}</strong> · {{ c.turno }}</span>
+          <span>{{ c.paciente.nombres }} {{ c.paciente.apellidos }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{% else %}
+  <div class="row g-3 text-center">
+    <div class="col-12"><h2 class="h4">¿Cómo reservar tu cita?</h2></div>
+    <div class="col-md-4"><div class="card h-100 border-0 shadow-sm rounded-4"><div class="card-body">
+      <div class="display-6 text-primary mb-2"><i class="bi bi-person-plus"></i></div>
+      <h3 class="h6">1. Crea tu cuenta</h3><p class="small text-muted mb-0">Con tu correo o con tu cuenta de Google.</p></div></div></div>
+    <div class="col-md-4"><div class="card h-100 border-0 shadow-sm rounded-4"><div class="card-body">
+      <div class="display-6 text-primary mb-2"><i class="bi bi-card-checklist"></i></div>
+      <h3 class="h6">2. Registra al paciente</h3><p class="small text-muted mb-0">Nombre, documento y fecha de nacimiento.</p></div></div></div>
+    <div class="col-md-4"><div class="card h-100 border-0 shadow-sm rounded-4"><div class="card-body">
+      <div class="display-6 text-primary mb-2"><i class="bi bi-calendar-event"></i></div>
+      <h3 class="h6">3. Elige domingo y horario</h3><p class="small text-muted mb-0">Atendemos solo los domingos de 9:00 a 13:00.</p></div></div></div>
+  </div>
+{% endif %}
 {% endblock %}

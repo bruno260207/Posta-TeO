@@ -14,6 +14,7 @@ from pathlib import Path
 from decouple import config
 import dj_database_url
 from django.urls import reverse_lazy
+from django.templatetags.static import static
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -24,7 +25,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = config("SECRET_KEY")
 DEBUG = config("DEBUG", default=False, cast=bool)
-ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", ".devtunnels.ms"]
+CSRF_TRUSTED_ORIGINS = ["https://*.devtunnels.ms", "https://v4rpwrnp-8000.brs.devtunnels.ms/"]
 
 
 # Application definition
@@ -64,13 +66,14 @@ ROOT_URLCONF = 'config.urls'
 TEMPLATES = [
     {
         'BACKEND': 'django.template.backends.django.DjangoTemplates',
-        'DIRS': [],
+        "DIRS": [BASE_DIR / "templates"],
         'APP_DIRS': True,
         'OPTIONS': {
             'context_processors': [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                "citas.context_processors.posta",
             ],
         },
     },
@@ -147,7 +150,7 @@ AUTHENTICATION_BACKENDS = [
 
 ACCOUNT_LOGIN_METHODS = {"email"}
 ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
-ACCOUNT_EMAIL_VERIFICATION = "mandatory"
+ACCOUNT_EMAIL_VERIFICATION = "none" if DEBUG else "mandatory"
 
 SOCIALACCOUNT_PROVIDERS = {
     "google": {
@@ -158,11 +161,12 @@ SOCIALACCOUNT_PROVIDERS = {
         },
         "SCOPE": ["profile", "email"],
         "AUTH_PARAMS": {"access_type": "online"},
+        "EMAIL_AUTHENTICATION": True,
     }
 }
 
 LOGIN_URL = "/cuentas/login/"
-LOGIN_REDIRECT_URL = "/"
+LOGIN_REDIRECT_URL = "calendario"
 LOGOUT_REDIRECT_URL = "/"
 
 from django.contrib.messages import constants as mensajes
@@ -173,6 +177,7 @@ UNFOLD = {
     "SITE_TITLE": "Terapia Ocupacional",
     "SITE_HEADER": "Administración de citas",
     "SITE_URL": "/",
+    "SITE_ICON": lambda request: static("citas/img/logo.png"),
     "SIDEBAR": {
         "show_search": True,
         "show_all_applications": False,
@@ -202,4 +207,18 @@ UNFOLD = {
             },
         ],
     },
+}
+
+POSTA = {
+    "nombre": "Servicio de Terapia Ocupacional",
+    "institucion": "Centro de Salud Docente San Fernando · UNMSM",
+    "lema": "Empoderando tu autonomía en cada actividad",
+    "horario": "Domingos de 9:00 a 13:00",
+    "direccion": "Santos Chocano 128, El Agustino",
+    "mapa": "https://www.google.com/maps/search/?api=1&query=Santos+Chocano+128+El+Agustino+Lima",
+    "instagram": "https://www.instagram.com/serv.terapia.ocupacional/",
+    "facebook": "https://www.facebook.com/posta.sanfernando",
+    # Cuando tengan WhatsApp, escribe el número con código de país, sin + ni espacios.
+    # Ejemplo: "51999999999". Mientras esté vacío, el botón no aparece.
+    "whatsapp": "51927570239",
 }

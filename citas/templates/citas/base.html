@@ -4,47 +4,166 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block titulo %}Terapia Ocupacional{% endblock %}</title>
+  <title>{% block titulo %}{{ POSTA.nombre }}{% endblock %}</title>
+  <link rel="icon" href="{% static 'citas/img/logo.png' %}">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --bs-primary: #0f5ea8; --bs-primary-rgb: 15, 94, 168;
+      --bs-link-color: #0f5ea8; --bs-link-color-rgb: 15, 94, 168;
+      --bs-link-hover-color: #0a4a8a; --bs-link-hover-color-rgb: 10, 74, 138;
+      --acento: #2cc4f4;
+    }
+    .btn-primary { --bs-btn-bg: #0f5ea8; --bs-btn-border-color: #0f5ea8; --bs-btn-hover-bg: #0a4a8a; --bs-btn-hover-border-color: #0a4a8a; --bs-btn-active-bg: #0a4a8a; --bs-btn-active-border-color: #0a4a8a; --bs-btn-disabled-bg: #0f5ea8; --bs-btn-disabled-border-color: #0f5ea8; }
+    .btn-outline-primary { --bs-btn-color: #0f5ea8; --bs-btn-border-color: #0f5ea8; --bs-btn-hover-bg: #0f5ea8; --bs-btn-hover-border-color: #0f5ea8; --bs-btn-active-bg: #0f5ea8; --bs-btn-active-border-color: #0f5ea8; }
+    body { background: #f4f8fc; display: flex; flex-direction: column; min-height: 100vh; }
+    main { flex: 1; }
+    .navbar-posta { background: #fff; border-bottom: 3px solid var(--acento); }
+    .navbar-posta .nav-link { color: #334155; font-weight: 500; border-radius: .5rem; }
+    .navbar-posta .nav-link:hover { color: #0f5ea8; background: #eef6fd; }
+    .navbar-posta .nav-link.active { color: #0f5ea8; background: #e1effb; }
+    .logo-nav { height: 56px; width: auto; }
+    .marca { line-height: 1.15; }
+    .footer-posta { background: #0b3d6e; color: #dbeafe; }
+    .footer-posta a { color: #fff; text-decoration: none; }
+    .footer-posta a:hover { text-decoration: underline; }
+    .logo-footer { height: 64px; width: auto; background: #fff; border-radius: .75rem; padding: .25rem; }
+    .redes a { display: inline-flex; width: 2.5rem; height: 2.5rem; align-items: center; justify-content: center; border-radius: 50%; background: rgba(255,255,255,.12); font-size: 1.2rem; margin-left: .35rem; }
+    .redes a:hover { background: var(--acento); color: #0b3d6e; text-decoration: none; }
+
+    /* Páginas de inicio de sesión y registro (vienen de una librería sin estilos) */
+    .auth-box h1 { font-size: 1.4rem; font-weight: 700; color: #0f5ea8; text-align: center; margin-bottom: 1rem; }
+    .auth-box label { font-weight: 500; margin-top: .75rem; display: block; }
+    .auth-box input:not([type=checkbox]):not([type=radio]) { width: 100%; padding: .55rem .75rem; border: 1px solid #cbd5e1; border-radius: .5rem; }
+    .auth-box input:focus { outline: 2px solid rgba(15,94,168,.35); border-color: #0f5ea8; }
+    .auth-box button[type=submit] { width: 100%; margin-top: 1rem; padding: .6rem; border: 0; border-radius: .5rem; background: #0f5ea8; color: #fff; font-weight: 600; }
+    .auth-box button[type=submit]:hover { background: #0a4a8a; }
+    .auth-box ul { list-style: none; padding-left: 0; }
+    .auth-box .btn-google { display: flex; align-items: center; justify-content: center; gap: .65rem; padding: .6rem 1rem; background: #fff; border: 1px solid #dadce0; border-radius: .5rem; color: #3c4043; font-weight: 500; font-size: .95rem; text-decoration: none; }
+    .auth-box .btn-google:hover { background: #f8f9fa; box-shadow: 0 1px 3px rgba(60,64,67,.3); }
+    .auth-box .btn-google svg { width: 20px; height: 20px; flex: none; }
+    .auth-box hr { margin: 1.25rem 0; }
+    .auth-box h2 { font-size: .9rem; font-weight: 500; color: #64748b; text-align: center; margin: 1rem 0 .75rem; }
+    {% block extra_css %}{% endblock %}
+  </style>
+  {% block extra_head %}{% endblock %}
 </head>
-<body class="bg-light">
-  <nav class="navbar navbar-expand-md navbar-dark bg-primary mb-4">
+<body>
+  <nav class="navbar navbar-expand-lg navbar-posta sticky-top">
     <div class="container">
-      <a class="navbar-brand" href="{% url 'inicio' %}">Terapia Ocupacional</a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu">
+      <a class="navbar-brand d-flex align-items-center gap-2 me-2" href="{% url 'inicio' %}">
+        <img src="{% static 'citas/img/logo.png' %}" alt="Logo del Centro de Salud Docente San Fernando" class="logo-nav">
+        <span class="marca">
+          <strong class="d-block marca-nombre">C.S. San Fernando · UNMSM</strong>
+          <small class="text-muted d-none d-md-block">{{ POSTA.nombre }}</small>
+        </span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu" aria-label="Abrir menú">
         <span class="navbar-toggler-icon"></span>
       </button>
       <div class="collapse navbar-collapse" id="menu">
-        <ul class="navbar-nav me-auto">
+        <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+          {% with actual=request.resolver_match.url_name %}
+          <li class="nav-item"><a class="nav-link {% if actual == 'inicio' %}active{% endif %}" href="{% url 'inicio' %}"><i class="bi bi-house"></i> Inicio</a></li>
           {% if user.is_authenticated %}
-            <li class="nav-item"><a class="nav-link" href="{% url 'mis_pacientes' %}">Mis pacientes</a></li>
-            <li class="nav-item"><a class="nav-link" href="{% url 'calendario' %}">Reservar cita</a></li>
-            <li class="nav-item"><a class="nav-link" href="{% url 'mis_citas' %}">Mis citas</a></li>
-          {% endif %}
-        </ul>
-        <div class="d-flex align-items-center gap-2">
-          {% if user.is_authenticated %}
-            <span class="text-white small">{{ user.email }}</span>
-            <form method="post" action="{% url 'account_logout' %}" class="m-0">
-              {% csrf_token %}
-              <button class="btn btn-outline-light btn-sm" type="submit">Cerrar sesión</button>
-            </form>
+            <li class="nav-item"><a class="nav-link {% if actual == 'calendario' or actual == 'turnos_dia' %}active{% endif %}" href="{% url 'calendario' %}"><i class="bi bi-calendar-plus"></i> Reservar cita</a></li>
+            <li class="nav-item"><a class="nav-link {% if actual == 'mis_citas' %}active{% endif %}" href="{% url 'mis_citas' %}"><i class="bi bi-calendar-check"></i> Mis citas</a></li>
+            {% if user.is_staff %}
+              <li class="nav-item"><a class="nav-link" href="{% url 'admin:index' %}"><i class="bi bi-gear"></i> Panel</a></li>
+            {% endif %}
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                <i class="bi bi-person-circle"></i> {{ user.first_name|default:"Mi cuenta" }}
+              </a>
+              <ul class="dropdown-menu dropdown-menu-end">
+                <li><span class="dropdown-item-text small text-muted">{{ user.email }}</span></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="{% url 'mis_pacientes' %}"><i class="bi bi-people"></i> Mis pacientes</a></li>
+                <li>
+                  <form method="post" action="{% url 'account_logout' %}" class="m-0">
+                    {% csrf_token %}
+                    <button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-right"></i> Cerrar sesión</button>
+                  </form>
+                </li>
+              </ul>
+            </li>
           {% else %}
-            <a class="btn btn-outline-light btn-sm" href="{% url 'account_login' %}">Iniciar sesión</a>
-            <a class="btn btn-light btn-sm" href="{% url 'account_signup' %}">Registrarse</a>
+            <li class="nav-item"><a class="nav-link {% if actual == 'account_login' %}active{% endif %}" href="{% url 'account_login' %}">Iniciar sesión</a></li>
+            <li class="nav-item ms-lg-2"><a class="btn btn-primary" href="{% url 'account_signup' %}">Registrarse</a></li>
           {% endif %}
-        </div>
+          {% endwith %}
+        </ul>
       </div>
     </div>
   </nav>
 
-  <main class="container pb-5">
+  {% block hero %}{% endblock %}
+
+  <main class="container py-4">
     {% for mensaje in messages %}
-      <div class="alert alert-{{ mensaje.tags|default:'info' }}">{{ mensaje }}</div>
+      {% if 'popup' not in mensaje.tags %}
+        <div class="alert alert-{{ mensaje.level_tag|default:'info' }}">{{ mensaje }}</div>
+      {% endif %}
     {% endfor %}
     {% block contenido %}{% endblock %}
   </main>
 
+  <footer class="footer-posta mt-4 py-4">
+    <div class="container">
+      <div class="row gy-3 align-items-center">
+        <div class="col-md-5 d-flex align-items-center gap-3">
+          <img src="{% static 'citas/img/logo.png' %}" alt="" class="logo-footer">
+          <div>
+            <strong>Centro de Salud Docente San Fernando</strong><br>
+          </div>
+        </div>
+        <div class="col-md-4 small">
+          <div class="mb-1"><i class="bi bi-clock"></i> Atenciones solo domingos 9am-1pm</div>
+          <div><i class="bi bi-geo-alt"></i> <a href="https://www.google.com/maps/place/Santos+Chocano+128,+Lima+15019/@-12.0605811,-76.9977032,17.83z/data=!4m6!3m5!1s0x9105c617cf0bb2e1:0xed248dad6401a64c!8m2!3d-12.0606281!4d-76.9966024!16s%2Fg%2F11lq2m8rrr?entry=ttu&g_ep=EgoyMDI2MTIwNi4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noopener noreferrer">Santos Chocano 128, El Agustino</a></div>
+        </div>
+        <div class="col-md-3 text-md-end redes">
+          {% if POSTA.instagram %}<a href="https://www.instagram.com/serv.terapia.ocupacional/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="bi bi-instagram"></i></a>{% endif %}
+          {% if POSTA.facebook %}<a href="https://www.facebook.com/posta.sanfernando?locale=es_LA" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="bi bi-facebook"></i></a>{% endif %}
+          {% if POSTA.whatsapp %}<a href="https://wa.me/927570239" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>{% endif %}
+        </div>
+      </div>
+      <hr style="border-color:rgba(255,255,255,.2)">
+      <small>© {% now "Y" %} {{ POSTA.nombre }} · Atendido por estudiantes de la UNMSM
+        <a href="{% url 'admin:citas_cita_agenda' %}">Acceso del personal</a>
+      </small>
+    </div>
+  </footer>
+
+  {% for mensaje in messages %}
+    {% if 'popup' in mensaje.tags %}
+      <div class="modal fade modal-aviso" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content border-0 rounded-4 text-center">
+            <div class="modal-body p-4">
+              {% if 'cancelado' in mensaje.tags %}
+                <i class="bi bi-calendar-x-fill text-secondary" style="font-size:3.5rem"></i>
+                <h5 class="mt-2">Cita cancelada</h5>
+              {% else %}
+                <i class="bi bi-check-circle-fill text-success" style="font-size:3.5rem"></i>
+                <h5 class="mt-2">¡Cita agendada!</h5>
+              {% endif %}
+              <p class="text-muted mb-4">{{ mensaje }}</p>
+              <button type="button" class="btn btn-primary px-4" data-bs-dismiss="modal">Entendido</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    {% endif %}
+  {% endfor %}
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var aviso = document.querySelector(".modal-aviso");
+      if (aviso) { new bootstrap.Modal(aviso).show(); }
+    });
+  </script>
+  {% block extra_body %}{% endblock %}
 </body>
 </html>

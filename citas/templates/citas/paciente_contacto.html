@@ -1,0 +1,19 @@
+{% extends "citas/base.html" %}
+
+{% block contenido %}
+<div class="row justify-content-center">
+  <div class="col-md-8 col-lg-6">
+    <h2 class="mb-1">Datos de contacto</h2>
+    <p class="text-muted">{{ paciente.nombres }} {{ paciente.apellidos }}</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {{ form.as_div }}
+      <button class="btn btn-primary mt-3" type="submit">Guardar</button>
+      <a class="btn btn-link mt-3" href="{% url 'mis_pacientes' %}">Cancelar</a>
+    </form>
+    <p class="small text-muted mt-3">
+      Si necesitas corregir el nombre, el documento o la fecha de nacimiento, comunícate con la posta.
+    </p>
+  </div>
+</div>
+{% endblock %}

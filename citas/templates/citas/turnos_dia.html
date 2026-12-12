@@ -24,9 +24,9 @@
 {% endif %}
 
 <div class="table-responsive">
-  <table class="table bg-white align-middle">
+  <table class="table bg-white align-middle shadow-sm">
     <thead>
-      <tr><th>Horario</th><th>Cupos libres</th><th style="min-width: 280px">Reservar</th></tr>
+      <tr><th>Horario</th><th>Cupos libres</th><th class="text-end"></th></tr>
     </thead>
     <tbody>
       {% for fila in turnos %}
@@ -40,26 +40,15 @@
             Adultos: {{ fila.adultos_libres }}
           </span>
         </td>
-        <td>
+        <td class="text-end">
           {% if fila.bloqueado %}
             <span class="text-danger">Cerrado</span>
           {% elif fila.iniciado %}
             <span class="text-muted">Ya comenzó</span>
-          {% elif fila.pacientes %}
-            <form method="post" action="{% url 'reservar' fecha|date:'Y-m-d' %}" class="d-flex gap-2">
-              {% csrf_token %}
-              <input type="hidden" name="turno" value="{{ fila.turno.id }}">
-              <select name="paciente" class="form-select form-select-sm" required>
-                {% for p in fila.pacientes %}
-                  <option value="{{ p.id }}">{{ p.nombres }} {{ p.apellidos }}</option>
-                {% endfor %}
-              </select>
-              <button class="btn btn-primary btn-sm" type="submit">Reservar</button>
-            </form>
-          {% elif not hay_disponibles %}
-            <span class="text-muted">No tienes pacientes disponibles para este día</span>
+          {% elif fila.disponible %}
+            <a class="btn btn-primary btn-sm" href="{% url 'reservar_turno' fecha|date:'Y-m-d' fila.turno.id %}">Reservar</a>
           {% else %}
-            <span class="text-muted">Sin cupos para tus pacientes</span>
+            <span class="text-muted">Sin cupos</span>
           {% endif %}
         </td>
       </tr>

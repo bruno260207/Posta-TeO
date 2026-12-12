@@ -17,6 +17,9 @@ from django.urls import path
 
 from .agenda import AgendaDiaView, AgendaView, construir_excel
 
+from django import forms
+from django.utils import timezone
+
 # --- Usuarios y grupos con el nuevo estilo ---------------------------------
 admin.site.unregister(User)
 admin.site.unregister(Group)
@@ -49,13 +52,36 @@ class CongelamientoInline(TabularInline):
 
 
 # --- Pacientes --------------------------------------------------------------
+class PacienteAdminForm(forms.ModelForm):
+    class Meta:
+        model = Paciente
+        fields = "__all__"
+        widgets = {
+            "fecha_nacimiento": forms.DateInput(
+                attrs={
+                    "type": "date",
+                    "style": "padding:.5rem .75rem;border:1px solid rgba(128,128,128,.4);"
+                    "border-radius:.5rem;background:transparent;color:inherit;width:100%;max-width:20rem",
+                },
+                format="%Y-%m-%d",
+            ),
+        }
+
+
 @admin.register(Paciente)
 class PacienteAdmin(SimpleHistoryAdmin, ModelAdmin):
-    list_display = ("apellidos", "nombres", "numero_documento", "tipo", "telefono", "tutor")
+    form = PacienteAdminForm
+    exclude = ("fecha_consentimiento",)
+    list_display = ("apellidos", "nombres", "numero_documento", "tipo", "contacto_nombre", "telefono", "tutor")
     list_filter = ("tipo",)
     search_fields = ("apellidos", "nombres", "numero_documento", "telefono", "tutor__email")
     autocomplete_fields = ("tutor",)
     inlines = [TurnoFijoInline]
+
+    def save_model(self, request, obj, form, change):
+        if obj.consentimiento_datos and not obj.fecha_consentimiento:
+            obj.fecha_consentimiento = timezone.now()
+        super().save_model(request, obj, form, change)
 
 
 # --- Turnos fijos (habituales) y congelamientos ----------------------------
@@ -77,6 +103,7 @@ class CongelamientoAdmin(SimpleHistoryAdmin, ModelAdmin):
 @admin.register(Turno)
 class TurnoAdmin(SimpleHistoryAdmin, ModelAdmin):
     list_display = ("orden", "hora_inicio", "hora_fin", "cupo_ninos", "cupo_adultos", "activo")
+    list_editable = ("cupo_ninos", "cupo_adultos", "activo")
 
 
 @admin.register(Bloqueo)

@@ -47,9 +47,10 @@
     <div class="ag-fila">
       <div>
         <a href="{% url 'admin:citas_paciente_change' c.paciente_id %}"><strong>{{ c.paciente.apellidos }}, {{ c.paciente.nombres }}</strong></a>
+        <span class="ag-muted">· {{ c.edad }} años · {% if c.categoria == "NINO" %}Niño{% else %}Adulto{% endif %}</span><br>
         <span class="ag-muted">
-          · {{ c.edad }} años · {% if c.categoria == "NINO" %}Niño{% else %}Adulto{% endif %}
-          {% if c.paciente.telefono %}· {{ c.paciente.telefono }}{% endif %}
+          Contacto: {{ c.paciente.contacto|default:"—" }}
+          {% if c.paciente.telefono %}· <a href="tel:{{ c.paciente.telefono }}">{{ c.paciente.telefono }}</a>{% else %}· sin teléfono{% endif %}
         </span><br>
         <span class="ag-badge">{{ c.paciente.get_tipo_display }}</span>
         <span class="ag-badge {% if c.estado == 'ASISTIO' %}ag-ok{% elif c.estado == 'NO_ASISTIO' %}ag-lleno{% endif %}">{{ c.get_estado_display }}</span>

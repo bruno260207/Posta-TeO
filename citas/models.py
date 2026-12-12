@@ -67,6 +67,14 @@ class Paciente(models.Model):
         edad = calcular_edad(self.fecha_nacimiento, fecha)
         return "NINO" if edad < settings.CITAS_EDAD_ADULTO else "ADULTO"
 
+    @property
+    def contacto(self):
+        if self.contacto_nombre:
+            return self.contacto_nombre
+        if self.tutor_id:
+            return self.tutor.get_full_name() or self.tutor.email
+        return ""
+
     def clean(self):
         if self.tipo_documento == self.TipoDocumento.DNI and not (
             self.numero_documento.isdigit() and len(self.numero_documento) == 8
@@ -93,7 +101,7 @@ class Turno(models.Model):
     orden = models.PositiveSmallIntegerField(unique=True)
     hora_inicio = models.TimeField()
     hora_fin = models.TimeField()
-    cupo_ninos = models.PositiveSmallIntegerField(default=4)
+    cupo_ninos = models.PositiveSmallIntegerField(default=5)
     cupo_adultos = models.PositiveSmallIntegerField(default=1)
     activo = models.BooleanField(default=True)
 

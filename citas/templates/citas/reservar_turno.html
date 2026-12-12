@@ -1,0 +1,72 @@
+{% extends "citas/base.html" %}
+
+{% block contenido %}
+<a href="{% url 'turnos_dia' fecha|date:'Y-m-d' %}" class="btn btn-link ps-0">&larr; Volver a los horarios</a>
+
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <h2 class="mb-2">Reservar cita</h2>
+    <p class="mb-1">
+      <i class="bi bi-calendar-event text-primary"></i> Domingo {{ fecha|date:"j \d\e F \d\e Y" }}
+      &nbsp;·&nbsp; <i class="bi bi-clock text-primary"></i> {{ turno }}
+    </p>
+    <p class="mb-4">
+      <span class="badge {% if fila.ninos_libres %}text-bg-success{% else %}text-bg-secondary{% endif %}">Niños: {{ fila.ninos_libres }} cupos</span>
+      <span class="badge {% if fila.adultos_libres %}text-bg-success{% else %}text-bg-secondary{% endif %}">Adultos: {{ fila.adultos_libres }} cupos</span>
+    </p>
+
+    {% if elegibles %}
+    <form method="post" class="card shadow-sm border-0 rounded-4 mb-3">
+      {% csrf_token %}
+      <input type="hidden" name="accion" value="existente">
+      <div class="card-body">
+        <h3 class="h5 mb-3">¿Quién se atenderá?</h3>
+        {% for p in elegibles %}
+          <div class="form-check border rounded-3 p-3 ps-5 mb-2">
+            <input class="form-check-input" type="radio" name="paciente" id="p{{ p.id }}" value="{{ p.id }}"
+                   {% if elegibles|length == 1 %}checked{% endif %} required>
+            <label class="form-check-label w-100" for="p{{ p.id }}">
+              <strong>{{ p.nombres }} {{ p.apellidos }}</strong>
+              <span class="text-muted small d-block">{{ p.get_tipo_documento_display }} {{ p.numero_documento }} · {{ p.fecha_nacimiento|timesince }}</span>
+            </label>
+          </div>
+        {% endfor %}
+        <button class="btn btn-primary mt-2" type="submit">Reservar</button>
+      </div>
+    </form>
+    {% endif %}
+
+    {% if no_disponibles %}
+      <div class="small text-muted mb-3">
+        {% for p, motivo in no_disponibles %}
+          <div><i class="bi bi-info-circle"></i> <strong>{{ p.nombres }}</strong>: {{ motivo }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if elegibles %}
+      <button class="btn btn-outline-primary mb-3" type="button" data-bs-toggle="collapse" data-bs-target="#nuevo"
+              aria-expanded="{% if mostrar_nuevo %}true{% else %}false{% endif %}">
+        <i class="bi bi-person-plus"></i> Reservar para otra persona
+      </button>
+    {% else %}
+      <h3 class="h5">Datos del paciente</h3>
+      <p class="text-muted small">Quedarán guardados para tus próximas reservas.</p>
+    {% endif %}
+
+    <div class="collapse {% if mostrar_nuevo %}show{% endif %}" id="nuevo">
+      <form method="post" class="card shadow-sm border-0 rounded-4 mb-3" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="nuevo">
+        <div class="card-body">
+          {{ form.as_div }}
+          <p class="small text-muted mt-3 mb-2">
+            Si la posta ya registró a esta persona, se vinculará a tu cuenta con su fecha de nacimiento.
+          </p>
+          <button class="btn btn-primary" type="submit">Guardar y reservar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

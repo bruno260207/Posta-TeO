@@ -3,13 +3,13 @@
 {% block contenido %}
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h2 class="m-0">Mis citas</h2>
-  <a class="btn btn-primary" href="{% url 'calendario' %}">Reservar cita</a>
+  <a class="btn btn-primary" href="{% url 'calendario' %}"><i class="bi bi-calendar-plus"></i> Reservar cita</a>
 </div>
 
 <h5>Próximas</h5>
 {% if proximas %}
   <div class="table-responsive">
-    <table class="table table-striped bg-white align-middle">
+    <table class="table table-striped bg-white align-middle shadow-sm">
       <thead><tr><th>Fecha</th><th>Horario</th><th>Paciente</th><th></th></tr></thead>
       <tbody>
         {% for c in proximas %}
@@ -21,13 +21,13 @@
             {% if c.origen == "FIJO" %}<span class="badge text-bg-info">Turno fijo</span>{% endif %}
           </td>
           <td class="text-end">
-            <form method="post" action="{% url 'cancelar' c.id %}"
-                  onsubmit="return confirm('¿Seguro que quieres cancelar esta cita?')">
-              {% csrf_token %}
-              <button class="btn btn-outline-danger btn-sm" type="submit">
-                {% if c.origen == "FIJO" %}Avisar que no asistirá{% else %}Cancelar{% endif %}
-              </button>
-            </form>
+            <button class="btn btn-outline-danger btn-sm" type="button"
+                    data-bs-toggle="modal" data-bs-target="#modalCancelar"
+                    data-accion="{% url 'cancelar' c.id %}"
+                    data-titulo="{% if c.origen == 'FIJO' %}¿Avisar que no asistirá?{% else %}¿Cancelar esta cita?{% endif %}"
+                    data-detalle="{{ c.paciente.nombres }} · {{ c.fecha|date:'l j \d\e F' }} · {{ c.turno }}">
+              {% if c.origen == "FIJO" %}Avisar que no asistirá{% else %}Cancelar{% endif %}
+            </button>
           </td>
         </tr>
         {% endfor %}
@@ -60,4 +60,32 @@
 <p class="small text-muted mt-3">
   Puedes cancelar hasta 24 horas antes de la cita. Pasado ese plazo, comunícate con la posta.
 </p>
+
+<div class="modal fade" id="modalCancelar" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <form method="post" class="modal-content border-0 rounded-4" id="formCancelar">
+      {% csrf_token %}
+      <div class="modal-body text-center p-4">
+        <i class="bi bi-exclamation-triangle-fill text-warning" style="font-size:3rem"></i>
+        <h5 class="mt-2" id="cancelarTitulo">¿Cancelar esta cita?</h5>
+        <p class="text-muted mb-0" id="cancelarDetalle"></p>
+      </div>
+      <div class="modal-footer border-0 justify-content-center pb-4">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">No, mantener</button>
+        <button type="submit" class="btn btn-danger">Sí, cancelar</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_body %}
+<script>
+  document.getElementById("modalCancelar").addEventListener("show.bs.modal", function (ev) {
+    var boton = ev.relatedTarget;
+    document.getElementById("formCancelar").action = boton.dataset.accion;
+    document.getElementById("cancelarTitulo").textContent = boton.dataset.titulo;
+    document.getElementById("cancelarDetalle").textContent = boton.dataset.detalle;
+  });
+</script>
 {% endblock %}
