@@ -67,7 +67,7 @@
           {% with actual=request.resolver_match.url_name %}
           <li class="nav-item"><a class="nav-link {% if actual == 'inicio' %}active{% endif %}" href="{% url 'inicio' %}"><i class="bi bi-house"></i> Inicio</a></li>
           {% if user.is_authenticated %}
-            <li class="nav-item"><a class="nav-link {% if actual == 'calendario' or actual == 'turnos_dia' %}active{% endif %}" href="{% url 'calendario' %}"><i class="bi bi-calendar-plus"></i> Reservar cita</a></li>
+            <li class="nav-item"><a class="nav-link {% if actual == 'mis_pacientes' or actual == 'paciente_nuevo' or actual == 'paciente_contacto' %}active{% endif %}" href="{% url 'mis_pacientes' %}"><i class="bi bi-people"></i> Mis pacientes</a></li>            <li class="nav-item"><a class="nav-link {% if actual == 'calendario' or actual == 'turnos_dia' %}active{% endif %}" href="{% url 'calendario' %}"><i class="bi bi-calendar-plus"></i> Reservar cita</a></li>
             <li class="nav-item"><a class="nav-link {% if actual == 'mis_citas' %}active{% endif %}" href="{% url 'mis_citas' %}"><i class="bi bi-calendar-check"></i> Mis citas</a></li>
             {% if user.is_staff %}
               <li class="nav-item"><a class="nav-link" href="{% url 'admin:index' %}"><i class="bi bi-gear"></i> Panel</a></li>
@@ -79,7 +79,6 @@
               <ul class="dropdown-menu dropdown-menu-end">
                 <li><span class="dropdown-item-text small text-muted">{{ user.email }}</span></li>
                 <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item" href="{% url 'mis_pacientes' %}"><i class="bi bi-people"></i> Mis pacientes</a></li>
                 <li>
                   <form method="post" action="{% url 'account_logout' %}" class="m-0">
                     {% csrf_token %}
@@ -125,12 +124,11 @@
         <div class="col-md-3 text-md-end redes">
           {% if POSTA.instagram %}<a href="https://www.instagram.com/serv.terapia.ocupacional/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="bi bi-instagram"></i></a>{% endif %}
           {% if POSTA.facebook %}<a href="https://www.facebook.com/posta.sanfernando?locale=es_LA" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="bi bi-facebook"></i></a>{% endif %}
-          {% if POSTA.whatsapp %}<a href="https://wa.me/927570239" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>{% endif %}
+          {% if POSTA.whatsapp %}<a href="https://wa.me/{{ POSTA.whatsapp }}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>{% endif %}
         </div>
       </div>
       <hr style="border-color:rgba(255,255,255,.2)">
       <small>© {% now "Y" %} {{ POSTA.nombre }} · Atendido por estudiantes de la UNMSM
-        <a href="{% url 'admin:citas_cita_agenda' %}">Acceso del personal</a>
       </small>
     </div>
   </footer>
